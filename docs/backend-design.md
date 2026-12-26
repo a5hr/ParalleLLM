@@ -655,7 +655,6 @@ export async function POST(request: NextRequest) {
 | POST | `/api/chat` | 複数LLMへの並列チャットリクエスト (SSE) |
 | GET | `/api/models` | 利用可能なモデル一覧の取得 |
 | POST | `/api/models/validate` | APIキーの有効性検証 |
-| POST | `/api/providers/test` | ローカルLLMエンドポイントの接続テスト |
 | GET | `/api/providers/local/models` | ローカルLLMの利用可能モデル動的取得 |
 | GET | `/api/health` | ヘルスチェック |
 

@@ -49,18 +49,18 @@
   },
   "include": {
     "openai": [
-      "gpt-6-astra",
-      "gpt-6.1-sol",
+      "gpt-6.3-astra",
+      "gpt-6.2-sol",
       "gpt-6-luna"
     ],
     "anthropic": [
-      "claude-opus-5-5",
-      "claude-sonnet-5-5",
+      "claude-opus-5-6",
+      "claude-sonnet-5-6",
       "claude-haiku-5-5"
     ],
     "google": [
-      "gemini-3.1-pro-preview",
-      "gemini-3.8-flash",
+      "gemini-4-neon",
+      "gemini-helium",
       "gemini-3.5-flash-lite"
     ],
     "groq": [
@@ -71,17 +71,17 @@
     "openrouter": [
       "nvidia/nemotron-3-ultra-550b-a55b:free",
       "google/gemma-4-31b-it:free",
-      "thinkingmachines/inkling:free"
+      "z-ai/glm-5.3:free"
     ]
   },
   "overrides": {
-    "gpt-6-astra": {
-      "name": "GPT-6 Astra",
+    "gpt-6.3-astra": {
+      "name": "GPT-6.3 Astra",
       "maxTokens": 1050000,
       "maxOutput": 128000,
       "pricing": {
-        "input": 10.0,
-        "output": 50.0
+        "input": 8.0,
+        "output": 40.0
       },
       "supportedFeatures": [
         "streaming",
@@ -90,8 +90,8 @@
       ],
       "supportsTemperature": false
     },
-    "gpt-6.1-sol": {
-      "name": "GPT-6.1 Sol",
+    "gpt-6.2-sol": {
+      "name": "GPT-6.2 Sol",
       "maxTokens": 1050000,
       "maxOutput": 128000,
       "pricing": {
@@ -120,8 +120,8 @@
       ],
       "supportsTemperature": false
     },
-    "claude-opus-5-5": {
-      "name": "Claude Opus 5.5",
+    "claude-opus-5-6": {
+      "name": "Claude Opus 5.6",
       "maxTokens": 1000000,
       "maxOutput": 128000,
       "pricing": {
@@ -134,8 +134,8 @@
       ],
       "supportsTemperature": false
     },
-    "claude-sonnet-5-5": {
-      "name": "Claude Sonnet 5.5",
+    "claude-sonnet-5-6": {
+      "name": "Claude Sonnet 5.6",
       "maxTokens": 1000000,
       "maxOutput": 128000,
       "pricing": {
@@ -162,22 +162,22 @@
       ],
       "supportsTemperature": false
     },
-    "gemini-3.1-pro-preview": {
-      "name": "Gemini 3.1 Pro Preview",
+    "gemini-4-neon": {
+      "name": "Gemini 4 Neon",
       "maxTokens": 1048576,
       "maxOutput": 65536,
       "pricing": {
-        "input": 2.0,
-        "output": 12.0
+        "input": 3.0,
+        "output": 15.0
       }
     },
-    "gemini-3.8-flash": {
-      "name": "Gemini 3.8 Flash",
+    "gemini-helium": {
+      "name": "Gemini Helium",
       "maxTokens": 1048576,
       "maxOutput": 65536,
       "pricing": {
-        "input": 0.75,
-        "output": 3.75
+        "input": 1.5,
+        "output": 7.5
       }
     },
     "gemini-3.5-flash-lite": {

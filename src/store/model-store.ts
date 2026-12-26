@@ -140,7 +140,7 @@ export const useModelStore = create<ModelState>()(
     }),
     {
       name: 'parallellm-models',
-      version: 9,
+      version: 10,
       partialize: (state) => ({
         models: state.models,
         selectedModelIds: state.selectedModelIds,
@@ -150,6 +150,16 @@ export const useModelStore = create<ModelState>()(
     }
   )
 );
+
+/** Models replaced in v10 -> their successor in the same lineup slot */
+const V10_SUCCESSORS: Record<string, string> = {
+  'gpt-6-astra': 'gpt-6.3-astra',
+  'gpt-6.1-sol': 'gpt-6.2-sol',
+  'claude-opus-5-5': 'claude-opus-5-6',
+  'claude-sonnet-5-5': 'claude-sonnet-5-6',
+  'gemini-3.1-pro-preview': 'gemini-4-neon',
+  'gemini-3.8-flash': 'gemini-helium',
+};
 
 /** Exported for testing — zustand persist calls this on hydration */
 export function migrateModelState(persisted: unknown, version: number): Record<string, unknown> {
@@ -359,6 +369,56 @@ export function migrateModelState(persisted: unknown, version: number): Record<s
           },
         };
       });
+    }
+  }
+
+  if (version < 10) {
+    // Lineup refresh (GPT-6.3 / Claude 5.6 / Gemini 4 etc.). Same approach as v8 + v9:
+    // drop cloud models that are no longer defaults, sync the kept ones, add the new ones.
+    // Local/custom models are user-defined and kept as is.
+    if (models) {
+      models = models
+        .filter((m) => m.providerType !== 'cloud' || defaultMap.has(m.id))
+        .map((m) => {
+          const def = defaultMap.get(m.id);
+          if (!def || m.providerType !== 'cloud') return m;
+          return {
+            ...m,
+            name: def.name,
+            isFree: def.isFree,
+            pricing: def.pricing,
+            contextWindow: def.maxTokens,
+            maxOutput: def.maxOutput,
+            parameters: {
+              ...m.parameters,
+              maxTokens: Math.min(m.parameters.maxTokens, def.maxOutput),
+            },
+          };
+        });
+      const existingIds = new Set(models.map((m) => m.id));
+      for (const def of defaultModels) {
+        if (!existingIds.has(def.id)) {
+          models.push({
+            id: def.id,
+            name: def.name,
+            provider: def.provider,
+            providerType: def.providerType,
+            enabled: true,
+            isFree: def.isFree,
+            contextWindow: def.maxTokens,
+            maxOutput: def.maxOutput,
+            pricing: def.pricing,
+            parameters: { temperature: 0.7, maxTokens: def.maxOutput },
+          });
+        }
+      }
+      const keptIds = new Set(models.map((m) => m.id));
+      const selectedIds = state.selectedModelIds as string[] | undefined;
+      if (selectedIds) {
+        // Carry the selection over to the successor; the Set removes duplicates
+        const carried = selectedIds.map((id) => (keptIds.has(id) ? id : (V10_SUCCESSORS[id] ?? id)));
+        state.selectedModelIds = [...new Set(carried)].filter((id) => keptIds.has(id));
+      }
     }
   }
 

@@ -188,15 +188,114 @@ describe('migrateModelState', () => {
     });
   });
 
+  describe('v9 → v10: lineup refresh', () => {
+    it('drops replaced cloud models and adds every default', () => {
+      const persisted = {
+        models: [
+          makeModel({ id: 'gpt-6-astra', provider: 'openai' }),
+          makeModel({ id: 'thinkingmachines/inkling:free' }),
+          makeModel({ id: KEPT_ID, provider: 'groq' }),
+        ],
+        selectedModelIds: [],
+        localEndpoints: [],
+      };
+
+      const result = migrateModelState(persisted, 9) as unknown as MigratedState;
+      const ids = result.models.map((m) => m.id);
+
+      expect(ids).toHaveLength(defaultIds.length);
+      expect(new Set(ids)).toEqual(new Set(defaultIds));
+    });
+
+    it.each([
+      ['gpt-6-astra', 'gpt-6.3-astra'],
+      ['gpt-6.1-sol', 'gpt-6.2-sol'],
+      ['claude-opus-5-5', 'claude-opus-5-6'],
+      ['claude-sonnet-5-5', 'claude-sonnet-5-6'],
+      ['gemini-3.1-pro-preview', 'gemini-4-neon'],
+      ['gemini-3.8-flash', 'gemini-helium'],
+    ])('carries the selection of %s over to %s', (oldId, newId) => {
+      const persisted = {
+        models: [makeModel({ id: oldId }), makeModel({ id: KEPT_ID, provider: 'groq' })],
+        selectedModelIds: [oldId, KEPT_ID],
+        localEndpoints: [],
+      };
+
+      const result = migrateModelState(persisted, 9) as unknown as MigratedState;
+
+      // Order is preserved
+      expect(result.selectedModelIds).toEqual([newId, KEPT_ID]);
+      expect(result.models.some((m) => m.id === newId)).toBe(true);
+    });
+
+    it('drops selected models without a successor and removes duplicates', () => {
+      const persisted = {
+        models: [
+          makeModel({ id: 'gpt-6-astra', provider: 'openai' }),
+          makeModel({ id: 'gpt-6.3-astra', provider: 'openai' }),
+          makeModel({ id: 'thinkingmachines/inkling:free' }),
+        ],
+        selectedModelIds: ['gpt-6-astra', 'thinkingmachines/inkling:free', 'gpt-6.3-astra'],
+        localEndpoints: [],
+      };
+
+      const result = migrateModelState(persisted, 9) as unknown as MigratedState;
+
+      expect(result.selectedModelIds).toEqual(['gpt-6.3-astra']);
+    });
+
+    it('syncs name, limits and pricing of kept models', () => {
+      const id = 'gpt-6-luna';
+      const def = defaultModels.find((m) => m.id === id)!;
+      const persisted = {
+        models: [
+          { ...makeModel({ id, provider: 'openai', maxOutput: 999999, maxTokens: 999999 }), contextWindow: 1 },
+          makeModel({ id: KEPT_ID, provider: 'groq', maxOutput: 8192, maxTokens: 1024 }),
+        ],
+        selectedModelIds: [],
+        localEndpoints: [],
+      };
+
+      const result = migrateModelState(persisted, 9) as unknown as MigratedState;
+
+      expect(result.models.find((m) => m.id === id)).toMatchObject({
+        name: def.name,
+        isFree: def.isFree,
+        pricing: def.pricing,
+        contextWindow: def.maxTokens,
+        maxOutput: def.maxOutput,
+        parameters: { maxTokens: def.maxOutput },
+      });
+      // A user limit below maxOutput is preserved
+      expect(result.models.find((m) => m.id === KEPT_ID)!.parameters.maxTokens).toBe(1024);
+    });
+
+    it('keeps local and custom models unchanged with their selection', () => {
+      const ollama = makeModel({ id: 'ollama/llama3', provider: 'ollama', providerType: 'local', maxOutput: 4096 });
+      const custom = makeModel({ id: 'custom/my-model', provider: 'custom', providerType: 'local', maxOutput: 4096 });
+      const persisted = {
+        models: [ollama, custom],
+        selectedModelIds: ['ollama/llama3', 'custom/my-model'],
+        localEndpoints: [],
+      };
+
+      const result = migrateModelState(persisted, 9) as unknown as MigratedState;
+
+      expect(result.models).toContainEqual(ollama);
+      expect(result.models).toContainEqual(custom);
+      expect(result.selectedModelIds).toEqual(['ollama/llama3', 'custom/my-model']);
+    });
+  });
+
   describe('current version: no migration needed', () => {
-    it('returns state unchanged for version 9', () => {
+    it('returns state unchanged for version 10', () => {
       const persisted = {
         models: [makeModel({ id: 'some-old-model' })],
         selectedModelIds: ['some-old-model'],
         localEndpoints: [],
       };
 
-      const result = migrateModelState(persisted, 9) as unknown as MigratedState;
+      const result = migrateModelState(persisted, 10) as unknown as MigratedState;
 
       expect(result.models.length).toBe(1);
       expect(result.models[0].id).toBe('some-old-model');

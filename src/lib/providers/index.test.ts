@@ -18,11 +18,11 @@ describe('getProvider', () => {
 
 describe('getProviderForModel', () => {
   it('routes known model IDs to correct providers', () => {
-    expect(getProviderForModel('gpt-6.1-sol').name).toBe('openai');
-    expect(getProviderForModel('claude-opus-5-5').name).toBe('anthropic');
-    expect(getProviderForModel('gemini-3.8-flash').name).toBe('google');
+    expect(getProviderForModel('gpt-6.2-sol').name).toBe('openai');
+    expect(getProviderForModel('claude-opus-5-6').name).toBe('anthropic');
+    expect(getProviderForModel('gemini-helium').name).toBe('google');
     expect(getProviderForModel('openai/gpt-oss-120b').name).toBe('groq');
-    expect(getProviderForModel('thinkingmachines/inkling:free').name).toBe('openrouter');
+    expect(getProviderForModel('z-ai/glm-5.3:free').name).toBe('openrouter');
   });
 
   it('routes ollama/ prefix to ollama provider', () => {
@@ -65,7 +65,7 @@ describe('resolveModelId', () => {
   });
 
   it('returns known models unchanged', () => {
-    expect(resolveModelId('gpt-6.1-sol')).toBe('gpt-6.1-sol');
+    expect(resolveModelId('gpt-6.2-sol')).toBe('gpt-6.2-sol');
   });
 });
 

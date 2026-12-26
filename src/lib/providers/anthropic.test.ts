@@ -135,7 +135,7 @@ describe('anthropicProvider', () => {
     for await (const chunk of anthropicProvider.chatStream(
       {
         messages: [{ role: 'user', content: 'hi' }],
-        model: 'claude-opus-5-5',
+        model: 'claude-opus-5-6',
         temperature: undefined,
       },
       'test-key',

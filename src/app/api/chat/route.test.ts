@@ -50,12 +50,12 @@ describe('capMaxTokens', () => {
 
 describe('fixedTemperatureModels', () => {
   it('includes GPT-6 and Claude 5 models (temperature not sent)', () => {
-    expect(fixedTemperatureModels.has('gpt-6.1-sol')).toBe(true);
-    expect(fixedTemperatureModels.has('claude-opus-5-5')).toBe(true);
+    expect(fixedTemperatureModels.has('gpt-6.2-sol')).toBe(true);
+    expect(fixedTemperatureModels.has('claude-opus-5-6')).toBe(true);
   });
 
   it('does not include models that support temperature', () => {
-    expect(fixedTemperatureModels.has('gemini-3.8-flash')).toBe(false);
+    expect(fixedTemperatureModels.has('gemini-helium')).toBe(false);
     expect(fixedTemperatureModels.has('openai/gpt-oss-120b')).toBe(false);
     expect(fixedTemperatureModels.has('qwen/qwen3.8-27b')).toBe(false);
   });
@@ -63,18 +63,18 @@ describe('fixedTemperatureModels', () => {
 
 describe('thinkingModels', () => {
   it('includes models with reasoning feature', () => {
-    expect(thinkingModels.has('gpt-6.1-sol')).toBe(true);
+    expect(thinkingModels.has('gpt-6.2-sol')).toBe(true);
     expect(thinkingModels.has('gpt-6-luna')).toBe(true);
   });
 
   it('excludes Claude 5 models (adaptive thinking, no manual budget)', () => {
-    expect(thinkingModels.has('claude-opus-5-5')).toBe(false);
-    expect(thinkingModels.has('claude-sonnet-5-5')).toBe(false);
+    expect(thinkingModels.has('claude-opus-5-6')).toBe(false);
+    expect(thinkingModels.has('claude-sonnet-5-6')).toBe(false);
     expect(thinkingModels.has('claude-haiku-5-5')).toBe(false);
   });
 
   it('does not include models without thinking features', () => {
-    expect(thinkingModels.has('gemini-3.8-flash')).toBe(false);
+    expect(thinkingModels.has('gemini-helium')).toBe(false);
     expect(thinkingModels.has('qwen/qwen3.8-27b')).toBe(false);
   });
 });

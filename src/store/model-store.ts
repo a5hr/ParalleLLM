@@ -140,7 +140,7 @@ export const useModelStore = create<ModelState>()(
     }),
     {
       name: 'parallellm-models',
-      version: 10,
+      version: 11,
       partialize: (state) => ({
         models: state.models,
         selectedModelIds: state.selectedModelIds,
@@ -418,6 +418,19 @@ export function migrateModelState(persisted: unknown, version: number): Record<s
         // Carry the selection over to the successor; the Set removes duplicates
         const carried = selectedIds.map((id) => (keptIds.has(id) ? id : (V10_SUCCESSORS[id] ?? id)));
         state.selectedModelIds = [...new Set(carried)].filter((id) => keptIds.has(id));
+      }
+    }
+  }
+
+  if (version < 11) {
+    // The trial (Open Weights) models were withdrawn because their backend is not configured.
+    if (models) {
+      const isTrial = (m: { provider: string }) => m.provider === 'trial';
+      const trialIds = new Set(models.filter(isTrial).map((m) => m.id));
+      models = models.filter((m) => !isTrial(m));
+      const selectedIds = state.selectedModelIds as string[] | undefined;
+      if (selectedIds) {
+        state.selectedModelIds = selectedIds.filter((id) => !trialIds.has(id));
       }
     }
   }

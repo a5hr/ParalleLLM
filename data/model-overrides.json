@@ -205,45 +205,5 @@
       "maxOutput": 16384
     }
   },
-  "static": [
-    {
-      "id": "llama3:8b",
-      "name": "Llama 3 8B",
-      "provider": "trial",
-      "providerType": "cloud",
-      "isFree": true,
-      "maxTokens": 8192,
-      "maxOutput": 4096,
-      "pricing": null,
-      "supportedFeatures": [
-        "streaming"
-      ]
-    },
-    {
-      "id": "gemma2:9b",
-      "name": "Gemma 2 9B",
-      "provider": "trial",
-      "providerType": "cloud",
-      "isFree": true,
-      "maxTokens": 8192,
-      "maxOutput": 4096,
-      "pricing": null,
-      "supportedFeatures": [
-        "streaming"
-      ]
-    },
-    {
-      "id": "qwen2.5:7b",
-      "name": "Qwen 2.5 7B",
-      "provider": "trial",
-      "providerType": "cloud",
-      "isFree": true,
-      "maxTokens": 32768,
-      "maxOutput": 4096,
-      "pricing": null,
-      "supportedFeatures": [
-        "streaming"
-      ]
-    }
-  ]
+  "static": []
 }

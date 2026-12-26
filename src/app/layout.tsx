@@ -13,7 +13,8 @@ export const metadata: Metadata = {
   description: "複数LLMを並列実行・比較",
 };
 
-const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
+// A stray newline in the env value would break the inline gtag script
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID?.trim();
 
 export default function RootLayout({
   children,

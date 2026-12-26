@@ -172,6 +172,8 @@ Vercel に GitHub リポジトリを連携すると、`main` ブランチへの 
 
 ### トライアルサーバー (Modal / Serverless GPU) のデプロイ
 
+> **現在は停止中**: 接続先が未設定のため、トライアルモデルは画面から外しています。再開するときは、下記の設定に加えて `data/model-overrides.json` の `static` にモデル（`provider: "trial"`）を追加し、`models.json` を再生成して `model-store.ts` の移行を追加してください。
+
 本番環境向けに、OSS LLM をセキュアかつ格安（Scale-to-Zero）で提供できるトライアル用のバックエンドスクリプトを用意しています。`scripts/modal/vllm_server.py` を使用します。
 
 1. [Modal](https://modal.com/) アカウントを作成し、CLI ツールでログイン。

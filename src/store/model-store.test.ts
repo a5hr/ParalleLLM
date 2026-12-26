@@ -287,15 +287,32 @@ describe('migrateModelState', () => {
     });
   });
 
+  describe('v10 → v11: trial models withdrawn', () => {
+    it('removes trial models and their selection, and keeps everything else', () => {
+      const kept = makeModel({ id: KEPT_ID, provider: 'groq' });
+      const local = makeModel({ id: 'ollama/llama3:8b', provider: 'ollama', providerType: 'local' });
+      const persisted = {
+        models: [makeModel({ id: 'llama3:8b', provider: 'trial' }), kept, local],
+        selectedModelIds: ['llama3:8b', KEPT_ID, 'ollama/llama3:8b'],
+        localEndpoints: [],
+      };
+
+      const result = migrateModelState(persisted, 10) as unknown as MigratedState;
+
+      expect(result.models).toEqual([kept, local]);
+      expect(result.selectedModelIds).toEqual([KEPT_ID, 'ollama/llama3:8b']);
+    });
+  });
+
   describe('current version: no migration needed', () => {
-    it('returns state unchanged for version 10', () => {
+    it('returns state unchanged for version 11', () => {
       const persisted = {
         models: [makeModel({ id: 'some-old-model' })],
         selectedModelIds: ['some-old-model'],
         localEndpoints: [],
       };
 
-      const result = migrateModelState(persisted, 10) as unknown as MigratedState;
+      const result = migrateModelState(persisted, 11) as unknown as MigratedState;
 
       expect(result.models.length).toBe(1);
       expect(result.models[0].id).toBe('some-old-model');

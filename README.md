@@ -48,7 +48,7 @@ NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
 # Cloud (有料)
 OPENAI_API_KEY=sk-...
 ANTHROPIC_API_KEY=sk-ant-...
-GOOGLE_GENERATIVE_AI_API_KEY=...
+GOOGLE_API_KEY=...
 
 # Cloud (無料枠)
 GROQ_API_KEY=gsk_...
@@ -211,7 +211,7 @@ src/
 │   │   ├── chat/           # POST /api/chat - SSE ストリーミング
 │   │   ├── health/         # GET /api/health
 │   │   ├── models/         # GET /api/models
-│   │   └── providers/      # ローカル LLM 検出・テスト
+│   │   └── providers/      # ローカル LLM のモデル検出
 │   └── page.tsx            # メインページ
 ├── components/
 │   ├── common/             # 共通コンポーネント (Tooltip等)

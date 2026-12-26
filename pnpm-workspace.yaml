@@ -1,6 +1,9 @@
 overrides:
   # Transitive dev dependency (shadcn > MCP SDK > express-rate-limit); patched in 10.7.4+
   ip-address: ^10.7.4
+  # Transitive dev dependency (eslint-config-next > typescript-eslint pins ^9, shadcn > ts-morph pins ^10);
+  # patched only in 11.0.8+. The selector leaves minimatch 3.x (used by eslint) alone
+  minimatch@>=7: ^11.0.8
 
 ignoredBuiltDependencies:
   - sharp

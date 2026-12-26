@@ -50,6 +50,8 @@ const ROOT = resolve(__dirname, '..');
 const OVERRIDES_PATH = resolve(ROOT, 'data/model-overrides.json');
 const MODELS_PATH = resolve(ROOT, 'data/models.json');
 const REPORT_PATH = resolve(ROOT, 'data/update-report.md');
+// Optional machine-readable findings, consumed by scripts/sync-model-issue.ts
+const FINDINGS_PATH = process.env.UPDATE_FINDINGS_PATH;
 
 // ── CLI flags ──────────────────────────────────────────────────────────
 
@@ -247,6 +249,8 @@ interface ReviewReport {
   pricingChanges: Array<{ id: string; field: string; old: unknown; new: unknown }>;
   manualReviewItems: string[];
   fetchFailures: Array<{ provider: string; reason: string }>;
+  /** Providers whose new/missing models could not be determined in this run */
+  uncheckedProviders: string[];
 }
 
 function generateReport(report: ReviewReport): string {
@@ -336,6 +340,7 @@ async function main() {
     pricingChanges: [],
     manualReviewItems: [],
     fetchFailures: [],
+    uncheckedProviders: [],
   };
 
   // Collect models per provider (unordered)
@@ -401,6 +406,8 @@ async function main() {
           verbose(`  ${provider}: ${modelId} not found on API`);
         }
       }
+    } else {
+      report.uncheckedProviders.push(provider);
     }
 
     // Build entries for included models
@@ -527,6 +534,12 @@ async function main() {
   const reportContent = generateReport(report);
   writeFileSync(REPORT_PATH, reportContent);
   log(`Review report written to ${REPORT_PATH}`);
+
+  if (FINDINGS_PATH) {
+    const { newModels, missingModels, uncheckedProviders } = report;
+    writeFileSync(FINDINGS_PATH, JSON.stringify({ newModels, missingModels, uncheckedProviders }));
+    log(`Findings written to ${FINDINGS_PATH}`);
+  }
 
   if (report.newModels.length > 0) {
     log(`\n📋 ${report.newModels.length} new model(s) detected on APIs (not in include list).`);

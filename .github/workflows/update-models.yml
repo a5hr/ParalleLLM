@@ -8,6 +8,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 jobs:
   update:
@@ -34,6 +35,8 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          # Outside the workspace so it never ends up in the PR
+          UPDATE_FINDINGS_PATH: ${{ runner.temp }}/update-findings.json
         run: pnpm run update-models --verbose
 
       - name: Read review report
@@ -84,3 +87,12 @@ jobs:
         run: |
           echo "::error::update-models failed or a provider API fetch failed. See the review report above."
           exit 1
+
+      # Runs even when an earlier step (tests, PR creation, fetch check) failed,
+      # as long as update-models itself was reached
+      - name: Sync tracking issue
+        if: ${{ !cancelled() && steps.update.conclusion != 'skipped' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPDATE_FINDINGS_PATH: ${{ runner.temp }}/update-findings.json
+        run: pnpm exec tsx scripts/sync-model-issue.ts
